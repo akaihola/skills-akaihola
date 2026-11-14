@@ -194,9 +194,15 @@ kernel USB messages recorded no BOOX connection. Charging indication was
 inconsistent according to the owner. These observations do not establish a
 broken port or the reason for the headphones icon.
 
-For this symptom, establish USB detection before changing ADB keys or host
-permissions. Compare `lsusb`, recent USB kernel messages and `adb devices -l`
-after each cable change. A USB-A-to-USB-C data cable is the next comparison;
-its result on this reader has not yet been verified. Distinguish this case
-from `unauthorized`, where ADB already sees the device and the owner needs
-to accept its debugging prompt.
+Later on the same date, switching to a USB-A-to-USB-C data cable restored
+USB detection as `2207:0011`, product/model `Note`, manufacturer `Onyx`.
+ADB reported `device` (authorized), and `dumpsys battery` reported USB power
+and charging. Another authorization prompt was unnecessary. Both the cable
+and host port changed, so this does not isolate a cable, port or USB-C
+compatibility fault, or establish a limitation of other BOOX models.
+
+For this symptom, try a USB-A-to-USB-C data connection and establish USB
+detection before changing ADB keys or host permissions. Compare `lsusb`,
+recent USB kernel messages and `adb devices -l` after each connection change.
+Distinguish this case from `unauthorized`, where ADB already sees the device
+and the owner needs to accept its debugging prompt.
