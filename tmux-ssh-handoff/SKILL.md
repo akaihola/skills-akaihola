@@ -78,3 +78,14 @@ requires human authentication. The corrected command copied the real public
 keys successfully; the authenticated SSH control connection allowed that
 transfer to resume without repeating key creation. A later `sudo -n -v`
 probe still required a password, so SSH reuse does not establish sudo access.
+
+Verified 2026-11-14: preparing a multiline Bash command with per-line
+`tmux send-keys -l` and literal `C-v C-j` lost one semicolon from each line
+ending in `;;`. Reading the unsubmitted `READLINE_LINE` through a temporary
+`bind -x` callback proved that this was an input difference, not just a pane
+rendering artifact. The precise tmux cause was not isolated. An equivalent
+command without trailing double semicolons matched the syntax-checked source
+exactly. For fragile multiline handoffs, compare the actual Readline buffer
+with the reviewed source before asking the owner to submit; checking only a
+saved script does not verify the typed command. The check must copy the buffer
+without evaluating it or submitting the owner command.
