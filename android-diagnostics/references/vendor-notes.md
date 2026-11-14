@@ -175,3 +175,28 @@ be reset by an update.
 - **Receive wakelocks.** Wi-Fi driver wakelocks such as `qcom_rx_wakelock`
   keep the system awake for a moment after each received packet. Many
   activations follow from many packets; they are a consequence, not a cause.
+
+## BOOX USB debugging
+
+BOOX documents **Home Screen > Apps > hamburger menu (top right) >
+App Management > USB Debug Mode** in its
+[App Management guide](https://booxsupport.zendesk.com/hc/en-us/articles/8569441562004-App-Management-Settings).
+The page was checked on 2026-11-14. It does not establish the menu layout on
+all original BOOX Note firmware. Android documents accepting the computer's
+RSA key with the device unlocked in its
+[USB setup guide](https://developer.android.com/studio/run/device).
+
+On 2026-11-14, an original BOOX Note owner confirmed enabling USB Debug Mode,
+but two USB-C-to-USB-C cables produced a headphones icon and no USB
+notification. The same computer and one cable detected another Android
+phone. The computer listed no BOOX in `lsusb` or `adb devices -l`, and its
+kernel USB messages recorded no BOOX connection. Charging indication was
+inconsistent according to the owner. These observations do not establish a
+broken port or the reason for the headphones icon.
+
+For this symptom, establish USB detection before changing ADB keys or host
+permissions. Compare `lsusb`, recent USB kernel messages and `adb devices -l`
+after each cable change. A USB-A-to-USB-C data cable is the next comparison;
+its result on this reader has not yet been verified. Distinguish this case
+from `unauthorized`, where ADB already sees the device and the owner needs
+to accept its debugging prompt.
