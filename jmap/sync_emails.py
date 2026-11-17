@@ -143,7 +143,8 @@ def main():
                 "subject", "from", "to", "receivedAt",
                 "textBody", "htmlBody", "attachments", "bodyValues",
             ],
-            "fetchAllBodyValues": True,
+            "fetchTextBodyValues": True,
+            "fetchHTMLBodyValues": True,
         }, "g"],
     ])
 
