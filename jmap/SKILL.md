@@ -78,3 +78,10 @@ Download URL pattern:
 http://127.0.0.1:8895/jmap/download/{accountId}/{blobId}/{filename}
 ```
 Both `blobId` and `filename` must be URL-encoded.
+
+## Verified proxy behavior (2026-11-17)
+
+- Prefer sender and subject filters for a known invitation. A combined `from` / `subject` query succeeded; a broad `text` query exceeded its 30-second client timeout. This does not establish that all full-text queries fail.
+- Request `fetchTextBodyValues: true` and `fetchHTMLBodyValues: true` with `bodyValues` in `Email/get.properties`. The deployed proxy returned empty body values with `fetchAllBodyValues: true` alone. The current sync helper uses that flag, so check that newly saved bodies contain text before treating them as complete.
+- An inline `text/calendar` MIME part can be missing from `attachments` even when the original email contains the calendar event. The deployed proxy did not return `bodyStructure`; its download endpoint accepted attachment IDs shaped `FOLDER:UID:INDEX`, but rejected the whole-message `blobId`. Do not infer that an invitation has no calendar data from an empty attachment list.
+- A matching message in an existing Thunderbird inbox cache supplied the missing calendar part. Match its full Message-ID, read the cached mbox without changing it, and preserve the original message plus the decoded `text/calendar` part. Read `DTSTART`, `DTEND` and the included `VTIMEZONE` rules before converting times. No raw-message download through this proxy was verified.
