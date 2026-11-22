@@ -87,3 +87,29 @@ Both `blobId` and `filename` must be URL-encoded.
 - Different attachment blob IDs can share a filename. In one verified message, four inline attachments were all named `image.png`; the helper downloaded the first and skipped the others because the destination existed. A completed sync does not prove that colliding attachments were all saved. Check the returned attachment list before relying on the archive for source documents.
 - An inline `text/calendar` MIME part can be missing from `attachments` even when the original email contains the calendar event. The deployed proxy did not return `bodyStructure`; its download endpoint accepted attachment IDs shaped `FOLDER:UID:INDEX`, but rejected the whole-message `blobId`. Do not infer that an invitation has no calendar data from an empty attachment list.
 - A matching message in an existing Thunderbird inbox cache supplied the missing calendar part. Match its full Message-ID, read the cached mbox without changing it, and preserve the original message plus the decoded `text/calendar` part. Read `DTSTART`, `DTEND` and the included `VTIMEZONE` rules before converting times. No raw-message download through this proxy was verified.
+
+## Sender-filter scope verified 2026-11-18
+
+A sender-fragment query returned a message whose display name contained the
+requested organization, although its email address belonged to a different
+domain. Treat the filter as candidate discovery, not proof that the sender's
+email address belongs to the requested domain. Check the returned `from[].email`
+before selecting company documents or opening links. For a known correspondent,
+use the actual address returned by a verified message.
+
+## Mailbox and result order checks (2026-11-22)
+
+- For the configured Gmail account, `Mailbox/get` failed on the non-selectable
+  `[Gmail]` folder, while `Email/query` and `Email/get` worked for `INBOX`.
+  This observation does not establish access to the other Gmail folders.
+- For the configured `kaihola` and `ambitone_antti` accounts, `Mailbox/get`
+  exceeded a 15-second client timeout, while an `Email/query` against `INBOX`
+  returned results. A timeout does not mean that a mailbox is empty.
+- `Email/get` returned a page of messages in a different order from the
+  newest-first query. Match messages by ID and use each `receivedAt`, rather
+  than inferring chronology from the order of the returned message objects.
+- When the proxy could not open one account because of a TLS handshake error,
+  its configured Thunderbird offline INBOX supplied older cached messages.
+  The file's modification time was 21.11.2026, but the newest message in it
+  was dated 27.10.2026. Check message dates and treat the cache as incomplete;
+  its modification time does not establish that the mailbox is current.
