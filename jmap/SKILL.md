@@ -113,3 +113,9 @@ use the actual address returned by a verified message.
   The file's modification time was 21.11.2026, but the newest message in it
   was dated 27.10.2026. Check message dates and treat the cache as incomplete;
   its modification time does not establish that the mailbox is current.
+
+## Archive checks verified 2026-11-22
+
+- The sync helper logged an attachment's HTTP 500 error but exited successfully after printing `Done.`. Verify that each required attachment exists and parses; a zero helper exit status alone does not establish a complete archive.
+- Generated source-email Markdown preserved trailing spaces from the message. `git diff --check` then exited 2. Apply editorial whitespace checks to generated analysis documents, not unchanged source-email content; preserve the source instead of trimming it to satisfy the check.
+- A folded subject retained CR/LF characters in its archive directory name. Percent-encode these characters in file links. Do not rename existing source directories automatically.
