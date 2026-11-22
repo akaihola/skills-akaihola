@@ -43,3 +43,11 @@ input and helper dry run preceded the live check. The inner SSH did not prompt
 for a password; interactive password capture, interrupted delivery and this
 approach's behavior with large output remain untested. This one-off is not a
 reusable helper.
+
+Verified on **2026-11-22**: the thread helper printed a `Request record:`
+line before its JSON success receipt. Parsing the whole captured output as
+JSON falsely reported delivery failure even though the saved receipt said
+`delivered: true` and the destination thread received the message. Remove
+that specific leading status line before parsing the JSON, then check the
+destination thread ID and delivery flag. Inspect the saved request record
+before retrying; do not resend an already delivered message.
