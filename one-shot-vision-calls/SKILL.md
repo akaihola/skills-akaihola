@@ -68,8 +68,24 @@ a 4.5-minute clip is about 4 MB, well inside the inline request limit.
 - `usageMetadata.serviceTier` was `standard` and a Pro preview model
   answered, which indicates a billing-enabled (paid) project.
 - Gemini may refuse an input with no `candidates` and
-  `promptFeedback.blockReason: "OTHER"`, without explanation (1 of 10
-  family clips). Handle it instead of indexing `candidates[0]`.
+  `promptFeedback.blockReason: "OTHER"`, without explanation. It may also
+  return a candidate with no text and `finishReason: "RECITATION"`
+  (probably music). Handle both instead of indexing `candidates[0]`.
+
+Full run on 2026-11-23 (916 family-video audio tracks, 12.5 hours):
+
+- 12 refusals (`OTHER`) and 2 `RECITATION` answers, about 1.5 %; 226 tracks
+  had no speech.
+- The inline request limit is 20 MB, and base64 adds a third. FLAC over
+  14 MB (about 15 minutes at 16 kHz mono) was sent as
+  `ffmpeg -i VIDEO -vn -ac 1 -c:a libopus -b:a 24k OUT.ogg` with
+  `mime_type` `audio/ogg`; clips of 25–65 minutes were transcribed.
+- Usage: 1.21 M input and 93 k output tokens (including thinking at
+  `low`), $2.52 at $1.50/$7.50 per MTok. Median call 3.3 s, longest 406 s.
+- Run long batches as a detached user service, not as a harness background
+  task, which dies when the harness restarts:
+  `systemd-run --user --unit=NAME -E GEMINI_API_KEY --setenv=PATH="$PATH" --working-directory=DIR bash -c '...'`.
+  Make the script skip finished outputs so it can simply be started again.
 
 ## Local Gemma on llama.cpp
 
