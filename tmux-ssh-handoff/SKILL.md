@@ -28,8 +28,12 @@ host and repository, thread title, and its exact HTTP(S) T3 browser link resolve
 from the live server and thread ID. Physical GUI checks still need user evidence.
 
 Verified 2026-11-06: `tmux new-window -d -t 0` failed with index 0 in use;
-`tmux new-window -a -d -t 0:0 -n NAME 'bash --noprofile --norc'` successfully
-inserted a new window. Literal command preparation without Enter succeeded.
+`tmux new-window -a -d -t 0:0 -n NAME 'bash --noprofile --norc'` inserted a
+new window but renumbered every later window. Never use `-a`: Antti wants
+existing window numbers to stay fixed. Use `tmux new-window -d -t 0: -n NAME
+'bash --noprofile --norc'` (session name plus colon, no index); verified
+2026-11-23 on a throwaway server that it takes the lowest free index and leaves
+other windows unchanged. Report the new window's index to Antti. Literal command preparation without Enter succeeded.
 The manual SCP/SSH authentication and GNOME launch subsequently succeeded on
 2026-11-06; the remote build exited 0 and Antti reported the physical checks passed.
 This does not establish passwordless access. Name a new *window* explicitly:
