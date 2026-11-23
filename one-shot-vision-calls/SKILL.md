@@ -1,6 +1,6 @@
 ---
 name: one-shot-vision-calls
-description: Send one image plus a text prompt to a cheap vision model and get one answer back, from a script, through the Claude Code or Codex subscription logins or a local llama.cpp model, with the least per-call overhead. Use when batch-describing images, video contact sheets or screenshots, or when comparing models on the same inputs.
+description: Send one image or audio clip plus a text prompt to a cheap multimodal model and get one answer back, from a script, through the Claude Code or Codex subscription logins, the Gemini API or a local llama.cpp model, with the least per-call overhead. Use when batch-describing images, video contact sheets or screenshots, transcribing audio, or comparing models on the same inputs.
 ---
 
 # One-shot vision calls
@@ -49,6 +49,27 @@ Run it in an empty temporary directory. Token counts are on the
 20,000 tokens of its own context, even for a one-word text prompt with
 `-c model_instructions_file=...` replacing its base instructions; the
 options above saved only about 2,600.
+
+## Gemini API: transcribing audio
+
+Verified on 2026-11-23 from akaihola@atom, where `GEMINI_API_KEY` is set
+(agent@tinni has no key). POST to
+`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`
+with the header `x-goog-api-key`, a part
+`{"inline_data": {"mime_type": "audio/flac", "data": BASE64}}` and a text
+part with the instructions, plus
+`"generationConfig": {"thinkingConfig": {"thinkingLevel": "low"}}`.
+Make the FLAC with `ffmpeg -i VIDEO -vn -ar 16000 -ac 1 -c:a flac OUT`;
+a 4.5-minute clip is about 4 MB, well inside the inline request limit.
+
+- Audio counts as 25 tokens per second. Prices are on
+  `https://cloud.google.com/vertex-ai/generative-ai/pricing`; the AI Studio
+  pricing page needs JavaScript and the research runner can't read it.
+- `usageMetadata.serviceTier` was `standard` and a Pro preview model
+  answered, which indicates a billing-enabled (paid) project.
+- Gemini may refuse an input with no `candidates` and
+  `promptFeedback.blockReason: "OTHER"`, without explanation (1 of 10
+  family clips). Handle it instead of indexing `candidates[0]`.
 
 ## Local Gemma on llama.cpp
 
