@@ -35,6 +35,18 @@ The last output line with `"type":"result"` holds `result`, `usage` and
 - With the default settings, one call used 640 thinking tokens despite
   `--effort low`; with the options above, none of ten calls used any.
 
+Batch run on 2026-11-24 from akaihola@atom (1,021 video contact sheets,
+four calls at a time, inside a `systemd-run --user` service, which used the
+subscription login without extra setup):
+
+- 19 minutes in all, about 4 seconds per call.
+- `usage` reports the prompt as 1-hour cache writes (about 3,300 tokens a
+  call), not as input tokens. `total_cost_usd` summed to $0.86 for the
+  batch, which the subscription covers.
+- 37 of 1,021 answers (3.6 %) wrote the requested plain headings
+  (`Kuvaus:`) in Markdown bold. Normalise them before display instead of
+  trusting the format.
+
 ## Codex subscription (GPT-6-Luna)
 
 ```bash
@@ -86,6 +98,14 @@ Full run on 2026-11-23 (916 family-video audio tracks, 12.5 hours):
   task, which dies when the harness restarts:
   `systemd-run --user --unit=NAME -E GEMINI_API_KEY --setenv=PATH="$PATH" --working-directory=DIR bash -c '...'`.
   Make the script skip finished outputs so it can simply be started again.
+
+## Local whisper.cpp language detection
+
+On 916 family-video audio tracks (2026-11-24, whisper.cpp 1.9.5
+large-v3), automatic language detection picked an unlikely language for
+103 clips even at p ≥ 0.5: Nynorsk, Javanese, Hawaiian, Chinese and
+others, mostly on clips without clear speech. If the possible languages
+are known, accept only those and fall back to the main one.
 
 ## Local Gemma on llama.cpp
 
