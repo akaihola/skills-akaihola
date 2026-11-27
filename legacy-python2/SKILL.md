@@ -43,3 +43,23 @@ dependencies.
   untested.
 - **Django 1.9 removed `SortedDict`**, so code importing it runs only up to 1.8.
 - Podman needs the Bash sandbox disabled.
+
+## Python 2 code that calls Java: Jython 2.7
+
+Verified on 2026-11-27 while fixing akaihola/mdb2django, a 2009 script that
+reads Access files through the Java library Jackcess.
+
+- `nix build nixpkgs#jython --no-link --print-out-paths` fetched Jython 2.7.4
+  from the binary cache in seconds; nothing compiles. Run it unsandboxed.
+- **Put the jars on `JYTHONPATH`, not `CLASSPATH`.** With the jars only on
+  `CLASSPATH`, `from com.healthmarketscience.jackcess import Database` failed
+  and the code fell back to its JPype branch.
+- **Java class names differ from JPype.** Jython 2.7 gives
+  `Integer(23).__class__.__name__ == 'Integer'`, while JPype 0.5 gave
+  `'java.lang.Integer'`. Code that compares those strings silently skips its
+  conversions. `value.getClass().getName()` returns the full name in both.
+- **Java maps act like Python dicts.** `row.values()` on a `java.util.Map`
+  returns a Python list, so `.toArray()` fails; iterate it directly.
+- Boxed numbers and booleans returned from Java methods arrive as Python
+  `int` and `bool`; `java.util.Date` stays a Java object.
+- The JPype route needs CPython 2 with JPype 0.5 and a JDK; it was not tried.
