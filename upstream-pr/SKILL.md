@@ -86,8 +86,16 @@ git knit restack                  # restack feature branches with git-spice
 ### Rules
 
 - Every new feature/fix branch must be `git knit add`-ed immediately after creation.
-- After rebasing any feature branch onto updated `upstream/main`, run
-  `git knit rebuild` to regenerate `akaihola`.
+- After rebasing or amending any feature branch, switch to another branch,
+  delete `akaihola` and run `git knit rebuild` to regenerate it:
+  `git switch <other branch> && git branch -D akaihola && git knit rebuild`.
+  Without the deletion the rebuild fails with a cherry-pick conflict and
+  leaves you on `akaihola.rebuilt`: git-knit takes the old copies of the
+  rewritten commits, still merged in `akaihola`, for local commits and tries
+  to re-apply them (verified 2026-11-29 with git-knit 0.1.0, commit 1514ffe).
+  To recover, run `git cherry-pick --abort`, switch to another branch and
+  delete `akaihola.rebuilt`. The last pushed `akaihola` stays at
+  `origin/akaihola` until you push the rebuilt one with `--force-with-lease`.
 - Never commit directly to `akaihola` — it is a derived branch. All real commits
   go to individual `fix/*` / `feat/*` / `docs/*` branches.
 - When a PR is merged upstream, run `git knit remove <branch>` and
