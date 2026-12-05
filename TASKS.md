@@ -12,10 +12,6 @@ they are not pacer inputs. Keep each task in one tracker only.
 
 ## In Progress
 
-- [~] [35] Let a T3 thread settle after its run (waiting for agent: verify
-      detached worker log)
-      <!-- hai:{"id":"simple-8da4a8d0-67dd-4a5e-a9e8-252aab2d5380","createdAt":"2026-11-13T21:38:24.594Z","updatedAt":"2026-11-13T21:45:21.161Z"} -->
-
 ## Completed / Accepted
 
 - [x] [34] Replace personal data with made-up data and purge it from the public
@@ -213,8 +209,6 @@ they are not pacer inputs. Keep each task in one tracker only.
 [33]: docs/tasks/33-salvage-the-clas-ohlson-stdlib-commit-from-kuuskaks-old-workspace-clon.md
 
 [34]: docs/tasks/34-replace-a-third-party-s-directory-record-with-made-up-data-and-purge-i.md
-
-[35]: docs/tasks/35-let-an-authorized-t3-thread-settle-after-its-current-run-finishes.md
 
 ## Rules
 
