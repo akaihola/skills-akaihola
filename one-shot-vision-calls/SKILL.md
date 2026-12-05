@@ -99,6 +99,31 @@ Full run on 2026-11-23 (916 family-video audio tracks, 12.5 hours):
   `systemd-run --user --unit=NAME -E GEMINI_API_KEY --setenv=PATH="$PATH" --working-directory=DIR bash -c '...'`.
   Make the script skip finished outputs so it can simply be started again.
 
+### Garbled answers and the speech model
+
+Verified on 2026-12-05 from akaihola@atom on the same archive:
+
+- Besides refusing, Gemini 3.8 Flash sometimes invents text for clips
+  without speech: one word repeated, or 232 characters for a 3-second
+  clip. Three checks catch this without reading the text: the UTF-8 text
+  compresses more than 4×, one word makes up more than half of at least
+  20 words, or there are more than 25 characters per second of audio. On
+  676 transcripts these flagged 7, and a second model and whisper both
+  found no speech in 6 of them.
+- Treat any `finishReason` other than `STOP` as incomplete, even when
+  text came back.
+- `models/gemini-3.5-transcribe` is Google's speech model. It answered all
+  21 clips that Flash refused, stopped on or garbled (7 with text, 14 no
+  speech; a rerun gave the same split). It returns the transcript as one
+  line and ignores the prompt's speaker-line request.
+- It rejects `thinkingConfig` with HTTP 400 "Thinking level is not
+  supported for this model"; leave `generationConfig` out.
+- Its paid Tier 1 limit is 10,000 input tokens per minute, so at 25 tokens
+  per second one request can hold only about 400 seconds of audio. Over the
+  limit it answers HTTP 429 with a `RetryInfo.retryDelay`; waiting 60 s
+  and retrying works.
+- `GET /v1beta/models` with the same key lists the available models.
+
 ## Local whisper.cpp language detection
 
 On 916 family-video audio tracks (2026-11-24, whisper.cpp 1.9.5
